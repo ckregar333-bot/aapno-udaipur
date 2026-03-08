@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>आपणो उदयपुर — Colony Connect</title>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi:ital@0;1&family=Rajdhani:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --saffron:#E8621A; --gold:#D4A017; --cream:#FDF6E3; --ivory:#FAF0D7;
+  --dark-brown:#2C1A0E; --maroon:#6B1A1A; --teal:#1A5C5C;
+  --sand:#C8A96E; --pale-gold:#F0D080; --green:#2D6A2D;
+  --light-green:#E8F5E8; --blue:#1A4B8C; --light-blue:#EAF2FF;
+  --purple:#6B2DB0; --light-purple:#F3EAFF;
+  --red:#C0392B; --light-red:#FFECEB;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--cream);font-family:'Noto Sans Devanagari',sans-serif;color:var(--dark-brown);min-height:100vh;}
+.screen{display:none;min-height:100vh;padding-bottom:72px;}
+.screen.active{display:block;}
+#welcomeScreen.active{display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:0;}
+
+/* HEADER */
+.app-header{background:linear-gradient(135deg,var(--dark-brown),var(--maroon));position:sticky;top:0;z-index:200;}
+.hstripe{height:5px;background:repeating-linear-gradient(90deg,var(--gold) 0,var(--gold) 18px,var(--saffron) 18px,var(--saffron) 36px);}
+.hinner{padding:10px 14px;display:flex;align-items:center;justify-content:space-between;}
+.hlogo{font-family:'Tiro Devanagari Hindi',serif;font-size:1.3rem;color:var(--pale-gold);display:flex;align-items:center;gap:6px;}
+.havatar{width:34px;height:34px;border-radius:50%;background:var(--saffron);display:flex;align-items:center;justify-content:center;font-size:1.1rem;border:2px solid var(--gold);cursor:pointer;}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:2px solid rgba(212,160,23,.2);display:flex;z-index:300;box-shadow:0 -3px 16px rgba(44,26,14,.1);}
+.bni{flex:1;padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;border:none;background:none;transition:all .2s;}
+.bni .bicon{font-size:1.25rem;color:var(--sand);}
+.bni .blabel{font-size:.58rem;color:var(--sand);font-family:'Rajdhani',sans-serif;font-weight:700;letter-spacing:.5px;text-transform:uppercase;}
+.bni.active .bicon,.bni.active .blabel{color:var(--saffron);}
+.bni .badge{position:absolute;top:-4px;right:-4px;background:var(--saffron);color:white;font-size:.5rem;width:14px;height:14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;}
+
+/* WELCOME */
+#welcomeScreen{background:linear-gradient(160deg,var(--dark-brown),var(--maroon) 50%,#8B2500);min-height:100vh;padding:30px 20px;text-align:center;}
+.wdiya{font-size:3.5rem;margin-bottom:12px;animation:flicker 2s ease-in-out infinite alternate;}
+@keyframes flicker{0%{opacity:.85;transform:scale(1)}100%{opacity:1;transform:scale(1.05)}}
+.wtitle{font-family:'Tiro Devanagari Hindi',serif;font-size:clamp(2.2rem,7vw,3.5rem);color:var(--pale-gold);text-shadow:0 2px 20px rgba(212,160,23,.4);margin-bottom:6px;}
+.wsub{color:var(--sand);font-family:'Rajdhani',sans-serif;letter-spacing:3px;text-transform:uppercase;font-size:.9rem;margin-bottom:4px;}
+.wtag{color:rgba(240,208,128,.55);font-size:.78rem;font-style:italic;margin-bottom:32px;}
+.wcard{background:rgba(255,255,255,.08);border:1px solid rgba(212,160,23,.25);border-radius:20px;padding:24px;max-width:400px;width:100%;backdrop-filter:blur(10px);}
+.wcard h3{color:var(--pale-gold);font-family:'Tiro Devanagari Hindi',serif;font-size:1.25rem;margin-bottom:6px;}
+.wcard p{color:var(--sand);font-size:.82rem;margin-bottom:20px;line-height:1.6;}
+.flist{display:flex;flex-direction:column;gap:9px;margin-bottom:20px;}
+.fi{display:flex;align-items:center;gap:10px;color:rgba(240,208,128,.8);font-size:.8rem;text-align:left;}
+.btn-p{width:100%;padding:13px;border-radius:50px;border:none;background:linear-gradient(135deg,var(--saffron),var(--gold));color:white;font-family:'Noto Sans Devanagari',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;transition:all .3s;}
+.btn-p:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(232,98,26,.4);}
+.btn-s{width:100%;padding:11px;border-radius:50px;border:2px solid rgba(212,160,23,.35);background:transparent;color:var(--sand);font-family:'Noto Sans Devanagari',sans-serif;font-size:.85rem;cursor:pointer;transition:all .3s;margin-top:9px;}
+.btn-s:hover{border-color:var(--gold);color:var(--pale-gold);}
+
+/* REG */
+.rhead{background:linear-gradient(135deg,var(--dark-brown),var(--maroon));padding:18px 16px;}
+.rhead h2{font-family:'Tiro Devanagari Hindi',serif;color:var(--pale-gold);font-size:1.4rem;}
+.rhead p{color:var(--sand);font-size:.78rem;margin-top:3px;}
+.rsteps{display:flex;padding:14px 20px;background:white;border-bottom:1px solid rgba(212,160,23,.15);}
+.rstep{flex:1;text-align:center;position:relative;}
+.rstep::after{content:'';position:absolute;top:13px;left:50%;width:100%;height:2px;background:rgba(212,160,23,.15);z-index:0;}
+.rstep:last-child::after{display:none;}
+.sdot{width:26px;height:26px;border-radius:50%;border:2px solid var(--sand);background:white;margin:0 auto 3px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:var(--sand);position:relative;z-index:1;transition:all .3s;}
+.rstep.active .sdot{border-color:var(--saffron);background:var(--saffron);color:white;}
+.rstep.done .sdot{border-color:var(--green);background:var(--green);color:white;}
+.slbl{font-size:.62rem;color:var(--sand);font-family:'Rajdhani',sans-serif;text-transform:uppercase;letter-spacing:.5px;}
+.rstep.active .slbl{color:var(--saffron);font-weight:700;}
+.rbody{padding:18px 16px;max-width:500px;margin:0 auto;}
+
+/* FORM */
+.fg{margin-bottom:16px;}
+.fl{display:block;font-size:.75rem;font-weight:700;color:var(--teal);letter-spacing:.5px;text-transform:uppercase;margin-bottom:5px;font-family:'Rajdhani',sans-serif;}
+.fi2{width:100%;padding:11px 14px;border:2px solid rgba(212,160,23,.25);border-radius:11px;background:white;font-family:'Noto Sans Devanagari',sans-serif;font-size:.88rem;color:var(--dark-brown);outline:none;transition:all .3s;}
+.fi2:focus{border-color:var(--saffron);box-shadow:0 0 0 3px rgba(232,98,26,.1);}
+select.fi2{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M0 0l6 8 6-8z' fill='%23C8A96E'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;cursor:pointer;}
+textarea.fi2{resize:vertical;min-height:80px;}
+.pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:6px;}
+.popt{padding:9px 10px;border:2px solid rgba(212,160,23,.2);border-radius:9px;background:white;cursor:pointer;transition:all .2s;text-align:center;font-size:.78rem;font-weight:600;color:var(--dark-brown);}
+.popt:hover{border-color:var(--sand);}
+.popt.sel{border-color:var(--saffron);background:rgba(232,98,26,.07);color:var(--maroon);}
+.picon{font-size:1.3rem;display:block;margin-bottom:2px;}
+.apick{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:6px;}
+.aopt{aspect-ratio:1;border-radius:50%;border:3px solid transparent;display:flex;align-items:center;justify-content:center;font-size:1.5rem;cursor:pointer;transition:all .2s;background:var(--ivory);}
+.aopt:hover{transform:scale(1.1);}
+.aopt.sel{border-color:var(--saffron);background:rgba(232,98,26,.1);}
+.rowbtns{display:flex;gap:9px;}
+.btn-back{padding:11px 18px;border-radius:50px;border:2px solid rgba(212,160,23,.3);background:transparent;color:var(--sand);font-family:'Noto Sans Devanagari',sans-serif;font-size:.85rem;cursor:pointer;white-space:nowrap;}
+
+/* CARDS */
+.card{background:white;border-radius:14px;border:1px solid rgba(212,160,23,.12);box-shadow:0 2px 10px rgba(44,26,14,.06);overflow:hidden;margin-bottom:12px;}
+.card-hd{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(212,160,23,.08);}
+.card-title{font-weight:700;font-size:.9rem;display:flex;align-items:center;gap:7px;color:var(--dark-brown);}
+.card-bd{padding:14px 16px;}
+
+/* HERO */
+.home-hero{background:linear-gradient(135deg,var(--dark-brown),var(--maroon));padding:16px 16px 20px;}
+.hg{color:var(--sand);font-size:.82rem;margin-bottom:3px;}
+.hn{font-family:'Tiro Devanagari Hindi',serif;font-size:1.7rem;color:var(--pale-gold);}
+.hv{display:inline-flex;align-items:center;gap:5px;background:rgba(212,160,23,.15);border:1px solid rgba(212,160,23,.3);border-radius:50px;padding:4px 12px;margin-top:7px;color:var(--pale-gold);font-size:.78rem;font-family:'Rajdhani',sans-serif;font-weight:600;letter-spacing:1px;}
+
+/* QUICK ACTIONS */
+.qa-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:14px 14px 6px;}
+.qa-item{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;padding:10px 6px;background:white;border-radius:12px;border:1px solid rgba(212,160,23,.12);box-shadow:0 2px 8px rgba(44,26,14,.05);transition:all .2s;}
+.qa-item:hover{border-color:var(--saffron);transform:translateY(-2px);}
+.qa-icon{font-size:1.6rem;}
+.qa-label{font-size:.65rem;font-weight:700;color:var(--teal);text-align:center;font-family:'Rajdhani',sans-serif;text-transform:uppercase;letter-spacing:.3px;}
+
+/* TABS */
+.tbar{display:flex;background:white;border-bottom:2px solid rgba(212,160,23,.12);overflow-x:auto;scrollbar-width:none;}
+.tbar::-webkit-scrollbar{display:none;}
+.tbtn{flex-shrink:0;padding:11px 14px;border:none;background:none;font-family:'Noto Sans Devanagari',sans-serif;font-size:.8rem;font-weight:600;color:var(--sand);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap;transition:all .2s;}
+.tbtn.active{color:var(--saffron);border-bottom-color:var(--saffron);}
+.tcontent{display:none;}
+.tcontent.active{display:block;}
+
+/* FEED / POSTS */
+.feed{padding:12px 14px;display:flex;flex-direction:column;gap:11px;}
+.post{background:white;border-radius:13px;border:1px solid rgba(212,160,23,.1);box-shadow:0 2px 8px rgba(44,26,14,.05);overflow:hidden;}
+.post-top{padding:12px 14px 0;display:flex;align-items:flex-start;gap:10px;}
+.pav{width:38px;height:38px;border-radius:50%;background:var(--saffron);display:flex;align-items:center;justify-content:center;font-size:1.2rem;border:2px solid var(--gold);flex-shrink:0;}
+.pmeta{flex:1;}
+.pname{font-weight:700;font-size:.88rem;}
+.ploc{font-size:.68rem;color:var(--teal);margin-top:1px;display:flex;align-items:center;gap:4px;}
+.ptime{font-size:.65rem;color:var(--sand);margin-top:1px;}
+.ptype-badge{font-size:.6rem;padding:2px 8px;border-radius:50px;font-weight:700;font-family:'Rajdhani',sans-serif;letter-spacing:.5px;margin-left:4px;}
+.ptype-post{background:#EEF2FF;color:#3730A3;}
+.ptype-service{background:var(--light-green);color:var(--green);}
+.ptype-product{background:var(--light-blue);color:var(--blue);}
+.ptype-business{background:var(--light-purple);color:var(--purple);}
+.post-body{padding:10px 14px 12px;}
+.post-text{font-size:.85rem;line-height:1.65;color:var(--dark-brown);margin-bottom:10px;}
+.post-actions{display:flex;gap:14px;padding:0 14px 12px;}
+.pac{border:none;background:none;font-size:.75rem;color:var(--sand);cursor:pointer;display:flex;align-items:center;gap:4px;transition:color .2s;font-family:'Noto Sans Devanagari',sans-serif;padding:0;}
+.pac:hover{color:var(--saffron);}
+.pac.liked{color:var(--saffron);}
+
+/* SERVICE/PRODUCT CARDS */
+.sp-card{background:white;border-radius:13px;border:1px solid rgba(212,160,23,.12);box-shadow:0 2px 10px rgba(44,26,14,.06);overflow:hidden;margin-bottom:10px;}
+.sp-head{padding:12px 14px;display:flex;align-items:center;gap:10px;}
+.sp-icon-box{width:46px;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0;}
+.sp-info{flex:1;}
+.sp-name{font-weight:700;font-size:.92rem;color:var(--dark-brown);}
+.sp-cat{font-size:.7rem;color:var(--teal);margin-top:2px;font-family:'Rajdhani',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
+.sp-price{font-family:'Rajdhani',sans-serif;font-size:1.1rem;font-weight:700;color:var(--saffron);}
+.sp-body{padding:0 14px 12px;}
+.sp-desc{font-size:.82rem;color:var(--dark-brown);line-height:1.6;margin-bottom:8px;}
+.sp-footer{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--ivory);border-top:1px solid rgba(212,160,23,.1);}
+.sp-seller{display:flex;align-items:center;gap:7px;}
+.sp-av{width:28px;height:28px;border-radius:50%;background:var(--saffron);display:flex;align-items:center;justify-content:center;font-size:.9rem;border:1px solid var(--gold);}
+.sp-sname{font-size:.75rem;font-weight:600;}
+.sp-sloc{font-size:.65rem;color:var(--sand);}
+.call-btn{padding:6px 14px;border-radius:50px;border:none;background:var(--green);color:white;font-size:.75rem;font-weight:700;cursor:pointer;font-family:'Rajdhani',sans-serif;display:flex;align-items:center;gap:4px;transition:all .2s;}
+.call-btn:hover{background:#1f4d1f;}
+
+/* STATS */
+.vstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 14px 6px;}
+.vstat{text-align:center;padding:12px 8px;background:white;border-radius:11px;border:1px solid rgba(212,160,23,.1);}
+.vstat-n{font-family:'Rajdhani',sans-serif;font-size:1.5rem;font-weight:700;color:var(--saffron);}
+.vstat-l{font-size:.63rem;color:var(--teal);text-transform:uppercase;letter-spacing:.5px;font-weight:600;margin-top:2px;}
+
+/* MEMBERS */
+.mitem{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--ivory);border-radius:11px;border:1px solid rgba(212,160,23,.08);cursor:pointer;transition:all .2s;margin-bottom:8px;}
+.mitem:hover{border-color:var(--saffron);}
+.mav{width:40px;height:40px;border-radius:50%;background:var(--saffron);display:flex;align-items:center;justify-content:center;font-size:1.3rem;border:2px solid var(--gold);flex-shrink:0;}
+.mname{font-weight:700;font-size:.88rem;}
+.mprof{font-size:.72rem;color:var(--teal);margin-top:1px;}
+.mbadge{font-size:.62rem;padding:3px 8px;border-radius:50px;background:var(--light-green);color:var(--green);font-weight:700;font-family:'Rajdhani',sans-serif;}
+
+/* MODAL / POST COMPOSER */
+.modal-overlay{position:fixed;inset:0;background:rgba(44,26,14,.6);z-index:400;display:none;align-items:flex-end;justify-content:center;}
+.modal-overlay.active{display:flex;}
+.modal{background:white;border-radius:20px 20px 0 0;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;padding:20px 16px 30px;}
+.modal-handle{width:40px;height:4px;background:rgba(212,160,23,.3);border-radius:50px;margin:0 auto 16px;}
+.modal-title{font-family:'Tiro Devanagari Hindi',serif;font-size:1.2rem;color:var(--dark-brown);margin-bottom:16px;text-align:center;}
+.type-select{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:16px;}
+.type-opt{padding:12px 10px;border:2px solid rgba(212,160,23,.2);border-radius:11px;background:var(--ivory);cursor:pointer;transition:all .2s;text-align:center;}
+.type-opt:hover{border-color:var(--sand);}
+.type-opt.sel{border-color:var(--saffron);background:rgba(232,98,26,.07);}
+.type-opt .toi{font-size:1.5rem;display:block;margin-bottom:3px;}
+.type-opt .ton{font-size:.78rem;font-weight:700;color:var(--dark-brown);}
+.type-opt .tod{font-size:.68rem;color:var(--sand);}
+.cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:6px;}
+.copt{padding:8px 6px;border:2px solid rgba(212,160,23,.2);border-radius:9px;background:white;cursor:pointer;transition:all .2s;text-align:center;font-size:.75rem;font-weight:600;color:var(--dark-brown);}
+.copt:hover{border-color:var(--sand);}
+.copt.sel{border-color:var(--saffron);background:rgba(232,98,26,.07);}
+.copt .ci{font-size:1.1rem;display:block;margin-bottom:2px;}
+
+/* SEARCH */
+.search-box{position:relative;padding:12px 14px;}
+.search-box input{width:100%;padding:10px 14px 10px 40px;border:2px solid rgba(212,160,23,.25);border-radius:50px;background:white;font-family:'Noto Sans Devanagari',sans-serif;font-size:.88rem;color:var(--dark-brown);outline:none;transition:all .3s;}
+.search-box input:focus{border-color:var(--saffron);}
+.search-box::before{content:'🔍';position:absolute;left:26px;top:50%;transform:translateY(-50%);font-size:.9rem;pointer-events:none;}
+.filter-row{display:flex;gap:7px;padding:0 14px 10px;overflow-x:auto;scrollbar-width:none;}
+.filter-row::-webkit-scrollbar{display:none;}
+.ftag{flex-shrink:0;padding:5px 13px;border-radius:50px;border:1.5px solid rgba(212,160,23,.25);background:white;font-size:.75rem;font-weight:600;cursor:pointer;transition:all .2s;color:var(--dark-brown);}
+.ftag.active,.ftag:hover{background:var(--saffron);border-color:var(--saffron);color:white;}
+
+/* PROFILE */
+.ph{background:linear-gradient(135deg,var(--dark-brown),var(--maroon));padding:22px 16px;text-align:center;}
+.pav-lg{width:76px;height:76px;border-radius:50%;background:var(--saffron);display:flex;align-items:center;justify-content:center;font-size:2.6rem;margin:0 auto 10px;border:3px solid var(--gold);box-shadow:0 4px 18px rgba(0,0,0,.25);}
+.pname-lg{font-family:'Tiro Devanagari Hindi',serif;font-size:1.55rem;color:var(--pale-gold);}
+.pvtag{display:inline-flex;align-items:center;gap:5px;background:rgba(212,160,23,.15);border:1px solid rgba(212,160,23,.25);border-radius:50px;padding:4px 14px;margin-top:7px;color:var(--pale-gold);font-size:.78rem;font-family:'Rajdhani',sans-serif;font-weight:600;letter-spacing:1px;}
+.pig{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px;}
+.pib{background:white;border-radius:11px;padding:12px;border:1px solid rgba(212,160,23,.12);}
+.pibl{font-size:.65rem;color:var(--sand);text-transform:uppercase;letter-spacing:.5px;font-family:'Rajdhani',sans-serif;font-weight:600;margin-bottom:3px;}
+.pibv{font-size:.88rem;font-weight:700;color:var(--dark-brown);}
+.logout-btn{width:100%;padding:11px;border-radius:50px;border:2px solid rgba(107,26,26,.25);background:transparent;color:var(--maroon);font-family:'Noto Sans Devanagari',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer;transition:all .3s;margin-top:10px;}
+.logout-btn:hover{background:var(--maroon);color:white;}
+
+/* TOAST */
+.toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--dark-brown);color:var(--pale-gold);padding:9px 18px;border-radius:50px;font-size:.8rem;font-weight:600;opacity:0;transition:all .3s;z-index:600;pointer-events:none;border:1px solid var(--gold);white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* EMPTY */
+.empty{text-align:center;padding:28px 16px;color:var(--sand);}
+.empty-i{font-size:2.4rem;margin-bottom:7px;}
+.empty-t{font-size:.83rem;}
+
+/* FAB */
+.fab{position:fixed;bottom:80px;right:16px;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--saffron),var(--gold));border:none;font-size:1.5rem;cursor:pointer;box-shadow:0 4px 16px rgba(232,98,26,.45);z-index:250;display:flex;align-items:center;justify-content:center;transition:all .3s;}
+.fab:hover{transform:scale(1.1);}
+.fab.hidden{display:none;}
+
+/* DIR */
+.dir-tehsil{background:white;margin:8px 14px;border-radius:13px;border:1px solid rgba(212,160,23,.12);overflow:hidden;box-shadow:0 2px 8px rgba(44,26,14,.05);}
+.dth{background:linear-gradient(135deg,var(--dark-brown),var(--maroon));padding:11px 14px;display:flex;align-items:center;justify-content:space-between;}
+.dth-name{color:var(--pale-gold);font-weight:700;font-size:.92rem;display:flex;align-items:center;gap:7px;}
+.dth-count{background:rgba(232,98,26,.25);color:var(--pale-gold);font-size:.68rem;padding:2px 9px;border-radius:50px;font-family:'Rajdhani',sans-serif;font-weight:700;}
+.dvg{padding:11px 13px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:5px;}
+.dvp{background:var(--ivory);border:1px solid rgba(212,160,23,.12);border-radius:7px;padding:6px 9px;font-size:.76rem;font-weight:500;display:flex;align-items:center;gap:5px;}
+.dvp::before{content:'⬡';color:var(--sand);font-size:.55rem;flex-shrink:0;}
+
+@media(max-width:400px){.qa-grid{grid-template-columns:repeat(4,1fr);gap:7px;}.qa-icon{font-size:1.4rem;}}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- ========== MODAL: POST COMPOSER ========== -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+<div class="modal" id="modal">
+  <div class="modal-handle"></div>
+  <div class="modal-title" id="modalTitle">✍️ नई पोस्ट करें</div>
+
+  <!-- TYPE SELECT -->
+  <div id="mTypeSelect">
+    <div style="font-size:.75rem;font-weight:700;color:var(--teal);letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px;font-family:'Rajdhani',sans-serif;">क्या पोस्ट करना है?</div>
+    <div class="type-select">
+      <div class="type-opt sel" onclick="selectPostType('post',this)"><span class="toi">📢</span><div class="ton">सामान्य पोस्ट</div><div class="tod">कुछ भी शेयर करें</div></div>
+      <div class="type-opt" onclick="selectPostType('service',this)"><span class="toi">🛠️</span><div class="ton">सेवा दें</div><div class="tod">अपनी सर्विस बताएं</div></div>
+      <div class="type-opt" onclick="selectPostType('product',this)"><span class="toi">📦</span><div class="ton">प्रोडक्ट बेचें</div><div class="tod">सामान बेचना है</div></div>
+      <div class="type-opt" onclick="selectPostType('business',this)"><span class="toi">🏪</span><div class="ton">बिज़नेस लिस्ट</div><div class="tod">दुकान/व्यापार</div></div>
+    </div>
+  </div>
+
+  <!-- POST FORM -->
+  <div id="mPostForm" style="display:none">
+    <div class="fg"><label class="fl">आपकी पोस्ट</label><textarea class="fi2" id="mPostText" rows="4" placeholder="गाँव वालों से कुछ शेयर करें..."></textarea></div>
+    <button class="btn-p" onclick="submitContent()">📢 पोस्ट करें</button>
+  </div>
+
+  <!-- SERVICE FORM -->
+  <div id="mServiceForm" style="display:none">
+    <div class="fg"><label class="fl">सेवा का नाम</label><input class="fi2" id="svcName" placeholder="जैसे: नलसाज, बिजली मिस्त्री..."></div>
+    <div class="fg">
+      <label class="fl">श्रेणी चुनें</label>
+      <div class="cat-grid" id="svcCatGrid">
+        <div class="copt sel" onclick="selCat(this,'🔨 मरम्मत','svcCat')"><span class="ci">🔨</span>मरम्मत</div>
+        <div class="copt" onclick="selCat(this,'⚕️ स्वास्थ्य','svcCat')"><span class="ci">⚕️</span>स्वास्थ्य</div>
+        <div class="copt" onclick="selCat(this,'📚 शिक्षा','svcCat')"><span class="ci">📚</span>शिक्षा</div>
+        <div class="copt" onclick="selCat(this,'🚗 परिवहन','svcCat')"><span class="ci">🚗</span>परिवहन</div>
+        <div class="copt" onclick="selCat(this,'🌾 खेती','svcCat')"><span class="ci">🌾</span>खेती</div>
+        <div class="copt" onclick="selCat(this,'💈 सौंदर्य','svcCat')"><span class="ci">💈</span>सौंदर्य</div>
+        <div class="copt" onclick="selCat(this,'🏗️ निर्माण','svcCat')"><span class="ci">🏗️</span>निर्माण</div>
+        <div class="copt" onclick="selCat(this,'📱 तकनीक','svcCat')"><span class="ci">📱</span>तकनीक</div>
+        <div class="copt" onclick="selCat(this,'🍽️ खाना','svcCat')"><span class="ci">🍽️</span>खाना</div>
+      </div>
+      <input type="hidden" id="svcCat" value="🔨 मरम्मत">
+    </div>
+    <div class="fg"><label class="fl">विवरण</label><textarea class="fi2" id="svcDesc" rows="3" placeholder="अपनी सेवा के बारे में बताएं..."></textarea></div>
+    <div class="fg"><label class="fl">शुल्क / दाम (वैकल्पिक)</label><input class="fi2" id="svcPrice" placeholder="जैसे: ₹200/घंटा, मुफ्त, बातचीत से"></div>
+    <button class="btn-p" onclick="submitContent()">🛠️ सेवा पोस्ट करें</button>
+  </div>
+
+  <!-- PRODUCT FORM -->
+  <div id="mProductForm" style="display:none">
+    <div class="fg"><label class="fl">प्रोडक्ट का नाम</label><input class="fi2" id="prodName" placeholder="जैसे: देसी घी, मिट्टी के बर्तन..."></div>
+    <div class="fg">
+      <label class="fl">श्रेणी</label>
+      <div class="cat-grid" id="prodCatGrid">
+        <div class="copt sel" onclick="selCat(this,'🌾 कृषि','prodCat')"><span class="ci">🌾</span>कृषि</div>
+        <div class="copt" onclick="selCat(this,'🥛 डेयरी','prodCat')"><span class="ci">🥛</span>डेयरी</div>
+        <div class="copt" onclick="selCat(this,'🏺 हस्तशिल्प','prodCat')"><span class="ci">🏺</span>हस्तशिल्प</div>
+        <div class="copt" onclick="selCat(this,'👗 कपड़े','prodCat')"><span class="ci">👗</span>कपड़े</div>
+        <div class="copt" onclick="selCat(this,'🍎 फल/सब्जी','prodCat')"><span class="ci">🍎</span>फल/सब्जी</div>
+        <div class="copt" onclick="selCat(this,'🔧 औजार','prodCat')"><span class="ci">🔧</span>औजार</div>
+        <div class="copt" onclick="selCat(this,'🪑 फर्नीचर','prodCat')"><span class="ci">🪑</span>फर्नीचर</div>
+        <div class="copt" onclick="selCat(this,'📱 इलेक्ट्रॉनिक','prodCat')"><span class="ci">📱</span>इलेक्ट्रॉनिक</div>
+        <div class="copt" onclick="selCat(this,'🎁 अन्य','prodCat')"><span class="ci">🎁</span>अन्य</div>
+      </div>
+      <input type="hidden" id="prodCat" value="🌾 कृषि">
+    </div>
+    <div class="fg"><label class="fl">विवरण</label><textarea class="fi2" id="prodDesc" rows="3" placeholder="प्रोडक्ट के बारे में बताएं..."></textarea></div>
+    <div class="fg"><label class="fl">कीमत</label><input class="fi2" id="prodPrice" placeholder="जैसे: ₹500/किलो, ₹1200"></div>
+    <button class="btn-p" onclick="submitContent()">📦 प्रोडक्ट लिस्ट करें</button>
+  </div>
+
+  <!-- BUSINESS FORM -->
+  <div id="mBusinessForm" style="display:none">
+    <div class="fg"><label class="fl">बिज़नेस / दुकान का नाम</label><input class="fi2" id="bizName" placeholder="जैसे: राम किराना स्टोर..."></div>
+    <div class="fg">
+      <label class="fl">श्रेणी</label>
+      <div class="cat-grid" id="bizCatGrid">
+        <div class="copt sel" onclick="selCat(this,'🏪 किराना','bizCat')"><span class="ci">🏪</span>किराना</div>
+        <div class="copt" onclick="selCat(this,'⚕️ मेडिकल','bizCat')"><span class="ci">⚕️</span>मेडिकल</div>
+        <div class="copt" onclick="selCat(this,'🍽️ ढाबा/होटल','bizCat')"><span class="ci">🍽️</span>ढाबा</div>
+        <div class="copt" onclick="selCat(this,'🔧 वर्कशॉप','bizCat')"><span class="ci">🔧</span>वर्कशॉप</div>
+        <div class="copt" onclick="selCat(this,'🌾 कृषि सेवा','bizCat')"><span class="ci">🌾</span>कृषि</div>
+        <div class="copt" onclick="selCat(this,'📚 स्कूल/कोचिंग','bizCat')"><span class="ci">📚</span>शिक्षा</div>
+        <div class="copt" onclick="selCat(this,'💈 नाई/ब्यूटी','bizCat')"><span class="ci">💈</span>ब्यूटी</div>
+        <div class="copt" onclick="selCat(this,'🏗️ ठेकेदार','bizCat')"><span class="ci">🏗️</span>ठेकेदार</div>
+        <div class="copt" onclick="selCat(this,'🎁 अन्य','bizCat')"><span class="ci">🎁</span>अन्य</div>
+      </div>
+      <input type="hidden" id="bizCat" value="🏪 किराना">
+    </div>
+    <div class="fg"><label class="fl">पता / जगह</label><input class="fi2" id="bizAddr" placeholder="दुकान का पता..."></div>
+    <div class="fg"><label class="fl">विवरण</label><textarea class="fi2" id="bizDesc" rows="3" placeholder="अपने बिज़नेस के बारे में बताएं..."></textarea></div>
+    <button class="btn-p" onclick="submitContent()">🏪 बिज़नेस लिस्ट करें</button>
+  </div>
+</div>
+</div>
+
+<!-- ========== WELCOME ========== -->
+<div class="screen active" id="welcomeScreen">
+  <span class="wdiya">🪔</span>
+  <h1 class="wtitle">आपणो उदयपुर</h1>
+  <p class="wsub">Colony Connect</p>
+  <p class="wtag">अपने गाँव से जुड़ो — अपने लोगों से मिलो</p>
+  <div class="wcard">
+    <h3>स्वागत है!</h3>
+    <p>उदयपुर जिले का डिजिटल गाँव — सेवाएं, प्रोडक्ट, बिज़नेस और जिले की खबरें</p>
+    <div class="flist">
+      <div class="fi"><span>🏘️</span><span>गाँव का प्रोफाइल बनाओ</span></div>
+      <div class="fi"><span>🛠️</span><span>सेवाएं खोजो और दो</span></div>
+      <div class="fi"><span>📦</span><span>प्रोडक्ट और बिज़नेस लिस्ट करो</span></div>
+      <div class="fi"><span>📰</span><span>पूरे उदयपुर की टाइमलाइन देखो</span></div>
+    </div>
+    <button class="btn-p" onclick="showReg()">🚀 शुरू करें — प्रोफाइल बनाएं</button>
+    <button class="btn-s" onclick="showReg()">पहले से अकाउंट है? लॉगिन</button>
+  </div>
+</div>
+
+<!-- ========== REG ========== -->
+<div class="screen" id="regScreen">
+  <div class="rhead"><h2>प्रोफाइल बनाएं</h2><p>अपनी जानकारी भरें और जुड़ें</p></div>
+  <div class="rsteps">
+    <div class="rstep active" id="sd1"><div class="sdot">1</div><div class="slbl">गाँव</div></div>
+    <div class="rstep" id="sd2"><div class="sdot">2</div><div class="slbl">जानकारी</div></div>
+    <div class="rstep" id="sd3"><div class="sdot">3</div><div class="slbl">प्रोफाइल</div></div>
+  </div>
+  <div class="rbody" id="rs1">
+    <div class="fg"><label class="fl">तहसील चुनें</label><select class="fi2" id="rTehsil" onchange="loadVillages()"><option value="">-- तहसील चुनें --</option></select></div>
+    <div class="fg"><label class="fl">गाँव चुनें</label><select class="fi2" id="rVillage" disabled><option value="">-- पहले तहसील चुनें --</option></select></div>
+    <button class="btn-p" onclick="goS2()">आगे बढ़ें →</button>
+  </div>
+  <div class="rbody" id="rs2" style="display:none">
+    <div class="fg"><label class="fl">पूरा नाम</label><input class="fi2" id="rName" placeholder="आपका पूरा नाम"></div>
+    <div class="fg"><label class="fl">मोबाइल नंबर</label><input type="tel" class="fi2" id="rPhone" placeholder="10 अंक" maxlength="10"></div>
+    <div class="fg"><label class="fl">उम्र</label><input type="number" class="fi2" id="rAge" placeholder="आपकी उम्र" min="10" max="100"></div>
+    <div class="fg">
+      <label class="fl">व्यवसाय</label>
+      <div class="pgrid" id="profGrid">
+        <div class="popt" onclick="selProf(this,'🌾 किसान')"><span class="picon">🌾</span>किसान</div>
+        <div class="popt" onclick="selProf(this,'🏪 व्यापारी')"><span class="picon">🏪</span>व्यापारी</div>
+        <div class="popt" onclick="selProf(this,'🏛️ सरकारी')"><span class="picon">🏛️</span>सरकारी</div>
+        <div class="popt" onclick="selProf(this,'📚 विद्यार्थी')"><span class="picon">📚</span>विद्यार्थी</div>
+        <div class="popt" onclick="selProf(this,'🎓 शिक्षक')"><span class="picon">🎓</span>शिक्षक</div>
+        <div class="popt" onclick="selProf(this,'⚕️ डॉक्टर')"><span class="picon">⚕️</span>डॉक्टर</div>
+        <div class="popt" onclick="selProf(this,'🔨 मजदूर')"><span class="picon">🔨</span>मजदूर</div>
+        <div class="popt" onclick="selProf(this,'👤 अन्य')"><span class="picon">👤</span>अन्य</div>
+      </div>
+    </div>
+    <div class="rowbtns"><button class="btn-back" onclick="goS1B()">← वापस</button><button class="btn-p" onclick="goS3()">आगे →</button></div>
+  </div>
+  <div class="rbody" id="rs3" style="display:none">
+    <div class="fg">
+      <label class="fl">अवतार चुनें</label>
+      <div class="apick" id="apick">
+        <div class="aopt sel" onclick="selAv(this,'👨‍🌾')">👨‍🌾</div><div class="aopt" onclick="selAv(this,'👩‍🌾')">👩‍🌾</div>
+        <div class="aopt" onclick="selAv(this,'👨‍💼')">👨‍💼</div><div class="aopt" onclick="selAv(this,'👩‍💼')">👩‍💼</div>
+        <div class="aopt" onclick="selAv(this,'🧑‍🎓')">🧑‍🎓</div><div class="aopt" onclick="selAv(this,'👴')">👴</div>
+        <div class="aopt" onclick="selAv(this,'👵')">👵</div><div class="aopt" onclick="selAv(this,'🧑‍⚕️')">🧑‍⚕️</div>
+        <div class="aopt" onclick="selAv(this,'🧑‍🔧')">🧑‍🔧</div><div class="aopt" onclick="selAv(this,'🧕')">🧕</div>
+      </div>
+    </div>
+    <div class="fg"><label class="fl">अपने बारे में (वैकल्पिक)</label><textarea class="fi2" id="rBio" rows="3" placeholder="अपना परिचय..."></textarea></div>
+    <div style="background:var(--ivory);border-radius:11px;padding:13px;border:1px solid rgba(212,160,23,.2);margin-bottom:16px;">
+      <div style="font-size:.7rem;color:var(--teal);font-weight:700;margin-bottom:7px;font-family:'Rajdhani',sans-serif;text-transform:uppercase;">पूर्वावलोकन</div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="mav" id="prevAv">👨‍🌾</div>
+        <div><div style="font-weight:700;font-size:.92rem;" id="prevName">—</div><div style="font-size:.72rem;color:var(--teal);" id="prevVillage">—</div><div style="font-size:.68rem;color:var(--sand);margin-top:1px;" id="prevProf">—</div></div>
+      </div>
+    </div>
+    <div class="rowbtns"><button class="btn-back" onclick="goS2B()">← वापस</button><button class="btn-p" onclick="completeReg()">✅ प्रोफाइल बनाएं!</button></div>
+  </div>
+</div>
+
+<!-- ========== HOME ========== -->
+<div class="screen" id="homeScreen">
+  <div class="app-header">
+    <div class="hstripe"></div>
+    <div class="hinner">
+      <div class="hlogo">🪔 आपणो उदयपुर</div>
+      <div class="havatar" id="hAv" onclick="showProfile()">👤</div>
+    </div>
+  </div>
+
+  <div class="home-hero">
+    <div class="hg">नमस्ते,</div>
+    <div class="hn" id="hName">—</div>
+    <div class="hv" id="hVillage">📍 —</div>
+  </div>
+
+  <!-- QUICK ACTIONS -->
+  <div class="qa-grid">
+    <div class="qa-item" onclick="openModal('post')"><div class="qa-icon">📢</div><div class="qa-label">पोस्ट</div></div>
+    <div class="qa-item" onclick="openModal('service')"><div class="qa-icon">🛠️</div><div class="qa-label">सेवा</div></div>
+    <div class="qa-item" onclick="openModal('product')"><div class="qa-icon">📦</div><div class="qa-label">प्रोडक्ट</div></div>
+    <div class="qa-item" onclick="openModal('business')"><div class="qa-icon">🏪</div><div class="qa-label">बिज़नेस</div></div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tbar">
+    <button class="tbtn active" onclick="swTab('myVillage',this)">🏘️ मेरा गाँव</button>
+    <button class="tbtn" onclick="swTab('districtFeed',this)">📰 जिला टाइमलाइन</button>
+    <button class="tbtn" onclick="swTab('servicesTab',this)">🛠️ सेवाएं</button>
+    <button class="tbtn" onclick="swTab('marketTab',this)">🛒 बाज़ार</button>
+    <button class="tbtn" onclick="swTab('directoryTab',this)">🗺️ निर्देशिका</button>
+  </div>
+
+  <!-- TAB: MY VILLAGE -->
+  <div class="tcontent active" id="myVillage">
+    <div class="vstats">
+      <div class="vstat"><div class="vstat-n" id="vMem">—</div><div class="vstat-l">सदस्य</div></div>
+      <div class="vstat"><div class="vstat-n" id="vPost">—</div><div class="vstat-l">पोस्ट</div></div>
+      <div class="vstat"><div class="vstat-n" id="vTehsil">—</div><div class="vstat-l">तहसील</div></div>
+    </div>
+    <div style="padding:0 14px;margin-bottom:4px;">
+      <div style="font-size:.75rem;font-weight:700;color:var(--teal);letter-spacing:.5px;text-transform:uppercase;font-family:'Rajdhani',sans-serif;padding:8px 0 6px;">👥 गाँव के सदस्य</div>
+      <div id="memberList"><div class="empty"><div class="empty-i">👥</div><div class="empty-t">सदस्य लोड हो रहे हैं...</div></div></div>
+    </div>
+    <div style="padding:0 14px;">
+      <div style="font-size:.75rem;font-weight:700;color:var(--teal);letter-spacing:.5px;text-transform:uppercase;font-family:'Rajdhani',sans-serif;padding:8px 0 6px;">📢 गाँव की दीवार</div>
+      <div id="villageWall"><div class="empty"><div class="empty-i">📢</div><div class="empty-t">अभी कोई पोस्ट नहीं</div></div></div>
+    </div>
+  </div>
+
+  <!-- TAB: DISTRICT FEED -->
+  <div class="tcontent" id="districtFeed">
+    <div class="filter-row" id="feedFilterRow">
+      <div class="ftag active" onclick="filterFeed('all',this)">सभी</div>
+      <div class="ftag" onclick="filterFeed('post',this)">📢 पोस्ट</div>
+      <div class="ftag" onclick="filterFeed('service',this)">🛠️ सेवाएं</div>
+      <div class="ftag" onclick="filterFeed('product',this)">📦 प्रोडक्ट</div>
+      <div class="ftag" onclick="filterFeed('business',this)">🏪 बिज़नेस</div>
+    </div>
+    <div class="feed" id="districtFeedList">
+      <div class="empty"><div class="empty-i">📰</div><div class="empty-t">जिले की टाइमलाइन लोड हो रही है...</div></div>
+    </div>
+  </div>
+
+  <!-- TAB: SERVICES -->
+  <div class="tcontent" id="servicesTab">
+    <div class="search-box"><input type="text" id="svcSearch" placeholder="सेवा खोजें..." oninput="renderServices()"></div>
+    <div class="filter-row" id="svcFilterRow">
+      <div class="ftag active" onclick="filterSvc('all',this)">सभी</div>
+      <div class="ftag" onclick="filterSvc('🔨 मरम्मत',this)">🔨 मरम्मत</div>
+      <div class="ftag" onclick="filterSvc('⚕️ स्वास्थ्य',this)">⚕️ स्वास्थ्य</div>
+      <div class="ftag" onclick="filterSvc('📚 शिक्षा',this)">📚 शिक्षा</div>
+      <div class="ftag" onclick="filterSvc('🚗 परिवहन',this)">🚗 परिवहन</div>
+      <div class="ftag" onclick="filterSvc('🌾 खेती',this)">🌾 खेती</div>
+      <div class="ftag" onclick="filterSvc('🏗️ निर्माण',this)">🏗️ निर्माण</div>
+      <div class="ftag" onclick="filterSvc('🍽️ खाना',this)">🍽️ खाना</div>
+    </div>
+    <div style="padding:4px 14px 80px;" id="svcList">
+      <div class="empty"><div class="empty-i">🛠️</div><div class="empty-t">अभी कोई सेवा नहीं — पहले आप पोस्ट करें!</div></div>
+    </div>
+  </div>
+
+  <!-- TAB: MARKET -->
+  <div class="tcontent" id="marketTab">
+    <div class="tbar" style="position:sticky;top:54px;z-index:10;border-top:1px solid rgba(212,160,23,.1);">
+      <button class="tbtn active" onclick="swMktTab('productsTab',this)">📦 प्रोडक्ट</button>
+      <button class="tbtn" onclick="swMktTab('businessTab',this)">🏪 बिज़नेस</button>
+    </div>
+    <div class="tcontent active" id="productsTab">
+      <div class="search-box"><input type="text" id="prodSearch" placeholder="प्रोडक्ट खोजें..." oninput="renderProducts()"></div>
+      <div class="filter-row">
+        <div class="ftag active" onclick="filterProd('all',this)">सभी</div>
+        <div class="ftag" onclick="filterProd('🌾 कृषि',this)">🌾 कृषि</div>
+        <div class="ftag" onclick="filterProd('🥛 डेयरी',this)">🥛 डेयरी</div>
+        <div class="ftag" onclick="filterProd('🏺 हस्तशिल्प',this)">🏺 हस्तशिल्प</div>
+        <div class="ftag" onclick="filterProd('🍎 फल/सब्जी',this)">🍎 फल/सब्जी</div>
+        <div class="ftag" onclick="filterProd('👗 कपड़े',this)">👗 कपड़े</div>
+      </div>
+      <div style="padding:4px 14px 80px;" id="prodList">
+        <div class="empty"><div class="empty-i">📦</div><div class="empty-t">अभी कोई प्रोडक्ट नहीं</div></div>
+      </div>
+    </div>
+    <div class="tcontent" id="businessTab">
+      <div class="search-box"><input type="text" id="bizSearch" placeholder="बिज़नेस खोजें..." oninput="renderBusinesses()"></div>
+      <div class="filter-row">
+        <div class="ftag active" onclick="filterBiz('all',this)">सभी</div>
+        <div class="ftag" onclick="filterBiz('🏪 किराना',this)">🏪 किराना</div>
+        <div class="ftag" onclick="filterBiz('⚕️ मेडिकल',this)">⚕️ मेडिकल</div>
+        <div class="ftag" onclick="filterBiz('🍽️ ढाबा/होटल',this)">🍽️ ढाबा</div>
+        <div class="ftag" onclick="filterBiz('🔧 वर्कशॉप',this)">🔧 वर्कशॉप</div>
+        <div class="ftag" onclick="filterBiz('🌾 कृषि सेवा',this)">🌾 कृषि</div>
+      </div>
+      <div style="padding:4px 14px 80px;" id="bizList">
+        <div class="empty"><div class="empty-i">🏪</div><div class="empty-t">अभी कोई बिज़नेस नहीं</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: DIRECTORY -->
+  <div class="tcontent" id="directoryTab">
+    <div class="search-box"><input type="text" id="dirSearch" placeholder="गाँव खोजें..." oninput="renderDir()"></div>
+    <div id="dirList" style="padding-bottom:80px;"></div>
+  </div>
+
+  <button class="fab" id="fab" onclick="openModal('post')">✍️</button>
+</div>
+
+<!-- ========== PROFILE ========== -->
+<div class="screen" id="profileScreen">
+  <div class="app-header">
+    <div class="hstripe"></div>
+    <div class="hinner">
+      <div style="color:var(--pale-gold);cursor:pointer;font-size:1rem;" onclick="showHome()">← वापस</div>
+      <div class="hlogo" style="font-size:1.1rem;">मेरी प्रोफाइल</div>
+      <div style="width:36px;"></div>
+    </div>
+  </div>
+  <div class="ph">
+    <div class="pav-lg" id="pAvLg">👤</div>
+    <div class="pname-lg" id="pNameLg">—</div>
+    <div class="pvtag" id="pVtag">📍 —</div>
+  </div>
+  <div style="padding:14px;">
+    <div class="pig">
+      <div class="pib"><div class="pibl">व्यवसाय</div><div class="pibv" id="pProf">—</div></div>
+      <div class="pib"><div class="pibl">उम्र</div><div class="pibv" id="pAge">—</div></div>
+      <div class="pib"><div class="pibl">तहसील</div><div class="pibv" id="pTehsil">—</div></div>
+      <div class="pib"><div class="pibl">सदस्य बने</div><div class="pibv" id="pJoined">—</div></div>
+    </div>
+    <div class="card" id="pBioCard" style="display:none;margin-bottom:10px;">
+      <div class="card-hd"><div class="card-title">📝 परिचय</div></div>
+      <div class="card-bd" id="pBioText" style="font-size:.85rem;line-height:1.7;"></div>
+    </div>
+    <div style="font-size:.75rem;font-weight:700;color:var(--teal);letter-spacing:.5px;text-transform:uppercase;font-family:'Rajdhani',sans-serif;padding:4px 0 10px;">मेरी पोस्ट / सेवाएं / प्रोडक्ट</div>
+    <div id="myPosts" style="padding-bottom:80px;"></div>
+    <button class="logout-btn" onclick="logout()">🚪 लॉगआउट</button>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bnav" id="mainNav" style="display:none;">
+  <button class="bni active" onclick="showHome();setNav(this)"><span class="bicon">🏠</span><span class="blabel">होम</span></button>
+  <button class="bni" onclick="swTab('districtFeed',null);showHome();setNav(this)"><span class="bicon">📰</span><span class="blabel">टाइमलाइन</span></button>
+  <button class="bni" onclick="openModal('post')"><span class="bicon">✍️</span><span class="blabel">पोस्ट</span></button>
+  <button class="bni" onclick="swTab('marketTab',null);showHome();setNav(this)"><span class="bicon">🛒</span><span class="blabel">बाज़ार</span></button>
+  <button class="bni" onclick="showProfile();setNav(this)"><span class="bicon">👤</span><span class="blabel">प्रोफाइल</span></button>
+</div>
+
+<script>
+// ========== DATA ==========
+const TEHSIL_DATA = {
+  "उदयपुर":["अंबामाता","अनजना","अर्नियाली","बड़गाँव","बागोर","बलीचा","बामनिया","भीण्डर","भटेवर","भुवाना","बोरावास","चंदेरिया","छापरवाडा","दबोक","डबोक","धानेटा","धौली","डूंगरपुरिया","एकलिंगजी","फतेहपुरा","फुलवारी","गांगपुर","गढ़वाड़ा","गोगुन्दा रोड","गोपालपुरा","गोरेला","हल्दीघाटी","हीरा का नाला","जेतपुरा","जोधपुरिया","कोकड़िया","लखावली","लसाड़िया","लहरपुरा","माधोपुर","मंडावर","मावली","मोही","मोरवाड़ा","नवागाँव","निचला बीड़","ओडा","पारसोला","पीपलखूंट","रेवदर","सज्जनपुर","सरदारगढ","सेमारी","सिसारमा","सीयावा","सोलाखेड़ी","सुखेर","तिथरिया","उम्राई","वल्लभनगर","वरिंदरा"],
+  "गिर्वा":["अगारिया","अम्बेरी","बड़ेला","बागपुरा","बांकड़ा","बरकाना","बरोदिया","बेदला","भंडारिया","भाटखेड़ा","भिलाड़ा","बोरीवाला","बूझड़ा","छाणी","छापरी","चेतकपुरा","चीतरी","चोपड़ा","दांतिया","देवगढ़","देवरिया","धानेटा","धनवास","धानोप","डूंगरपुर","एकलिंग","फतेहसागर","गंगराड़","गोपालपुर","गोवर्धन खेड़ा","हाथीपोल","हिरण मगरी","जसवंतपुरा","झाड़ोल","जोगीवास","कड़ियाली","कैलाशपुरी","काँकरोली","केसरियाजी","खेमरी","खींवास","कोटड़ा रोड","कोठारिया","कुलथाना","लखावली","लोहारियाँ","मादड़ी","मालपुरा","मलूक नगर","माँझी","मेवाड़ा","मोगरा","नान्देसरा","नावा","नयागाँव","पाली","पठानखेड़ा","पीपली","रामनगर","रेवाड़","सज्जनपुर","सांवरिया","सरदारगढ","शास्त्रीनगर","शोभागपुरा","सिसारमा","सोगरिया","सूरजपोल","स्वरूपसागर","तखतगढ़","उदियापोल","उम्राई"],
+  "मावली":["अमलिया","बारां","बरली","बावड़ीखेड़ा","भाटखेड़ा","भटेवर","भोयाखेड़ा","बोरवाड़","छापी","चाचरिया","दत्तानी","देवास","धनवास","धानेटा","डूंगरपुर","गांगपुर","गुडा","हनुमान खेड़ा","जुड़वारिया","कजेड़ा","कालिकाखेड़ी","केरड़ा","खांखरी","खेरोदा","कोकड़ी","लासड़िया","लोधिया","लूनी","मगरिया","महताबपुरा","मालपुरा","माँझी","माताजी की नाल","मावली","मेनार","मोरवाड़ा","नया बास","नयागाँव","निचला बीड़","पचेली","पाँचेरा","पीपलाज","रामपुरिया","रतनपुर","सालेड़ी","सरेड़ी","सेमलिया","सिंहाड़ा","सोडावास","सुरपुर","तलेटी","थणोदर","वाड़ी","वल्लभनगर"],
+  "वल्लभनगर":["अरणा","बडगाँव","बगड़ी","बालीचा","बांचा","बड़ेला","भाटखेड़ा","भीण्डर","बिजोला","बूंदी","छपाण","छत्री","दंतड़ी","दाताणा","डूंगरपुर","एरडा","फुलवारी","गोपालपुरा","हम्मीरगढ़","जसवंतगढ़","कालागुमान","कांकरा","केरड़ा","खाखरोल","खेरोदा","कोरिया","लखावली","मादड़ी","मालपुरा","माताजी","मावली","मेनार","मोही","नायाखेड़ा","नावा","नयागाँव","पारसोली","पीपरी","रामपुरिया","रूपसागर","सालेड़ी","सरेड़ी","सेमारी","सिंहाड़ा","सोलाखेड़ी","सूरजपुरा","टेकरी","थणोदर","वल्लभनगर","झाड़ोल","कुलथाना"],
+  "सलूम्बर":["अगारिया","अम्बाखेड़ी","बड़गाँव","बागपुरा","बारणा","बाबरिया","बड़ेला","भाड़सोड़ा","भाटखेड़ा","भुजेड़ी","बिचड़ी","बिन्दोर","बोलाड़","छोटी बारणा","दाबड़ी","दांतिया","देवगढ़","देसूरी","धाणेटा","डूंगरा","एरणा","गांगपुर","गुड़ली","हरसोला","जम्बू","जनकपुर","जोधपुरा","कालागुमान","कमलपुरा","कांपेल","करंजड़","केरड़ा","खजूरी","खेड़ा","कोठारी","लखावली","लासाणा","लोधिया","मादड़ी","महादेव खेड़ा","मालपुरा","मोरवाड़","नयागाँव","पारसोली","पीपल खूंट","रतनपुर","रूपवास","सालेड़ी","सलूम्बर","सांवरिया","सेमारी","सिसारमा","टोडागढ़","वागड़ी","वल्लभपुरा"],
+  "सराड़ा":["अजारी","बरोदा","बड़गाँव","भेरूपुरा","चाचरिया","छापरी","दांतड़ी","देसूरी","धूलकोट","डूंगरी","फुलवारी","गोगुन्दा","गोपालपुर","गोरेला","हरिपुरा","जगदीशपुरा","जसवंतपुरा","कालागुमान","कांकरा","केरड़ा","खाखरोल","खजूरी","लखावली","लासाणा","मादड़ी","महादेव नगर","मालपुरा","मेवाड़ा","नयागाँव","पारसोली","पीपलखूंट","रतनपुर","सालेड़ी","सराड़ा","सेमारी","सिंहाड़ा","सोगरिया","टोडागढ़","उम्राई","वागड़ी"],
+  "झाड़ोल":["अजारी","बड़गाँव","बांसिया","बारणा","भाटखेड़ा","भेरूपुरा","बिजोला","बिचड़ी","बोडीगामा","छापरी","छत्री","दांतड़ी","देसूरी","धानेटा","डोसी","डूंगरपुर","फुलवारी","गांगपुर","गीगला","गोगुन्दा","गोमती","हाटल","जम्बू","झाड़ोल","कालागुमान","कंचन","केरड़ा","खाखरोल","कोटड़ा","कुंडाल","लखावली","लासाणा","लोहारमगरा","मादड़ी","मालपुरा","मेनार","मोयड़ा","नयागाँव","ओंदरा","पादरा","पारसोली","पीपलाज","रतनपुर","सालेड़ी","सांवरिया","सेमारी","सेमलिया","तेजपुरा","थाना","उम्राई","वागड़ी"],
+  "कोटड़ा":["अगारिया","बड़गाँव","बारणा","बावड़ी","भाड़सोड़ा","भाटखेड़ा","बिचड़ी","चीकली","दांतड़ी","देसूरी","धानेटा","डूंगरपुर","गोगुन्दा","गोमती","हाटल","हिरण्या","जम्बू","जनेती","झाड़ोल","कालागुमान","कंचन","केरड़ा","खाखरोल","कोटड़ा","लखावली","लासाणा","मादड़ी","मालपुरा","मेनार","मोयड़ा","नयागाँव","ओंदरा","पादरा","पारसोली","पीपलाज","रतनपुर","सालेड़ी","सांवरिया","सेमारी","सिंहाड़ा","तेजपुरा","थाना","उम्राई","वागड़ी","विलपुड़ी","वीरपुरा"],
+  "गोगुन्दा":["अड़चला","अनजना","बड़गाँव","बागपुरा","बारणा","बिचड़ी","छापरी","छत्री","दांतड़ी","देसूरी","धानेटा","डूंगर","गांगपुर","गोगुन्दा","गोपालपुरा","हल्दीघाटी","हरिपुरा","जनकपुर","जसवंतगढ़","झाड़ोल","कालागुमान","कानोड़","केरड़ा","खजूरी","कोटड़ा","कुंडाल","लखावली","लासाणा","मादड़ी","मालपुरा","मेनार","मोतीमगरी","नयागाँव","ओंदरा","पादरा","पारसोली","पीपलाज","रतनपुर","सालेड़ी","सांवरिया","सेमारी","सेमलिया","तेजपुरा","टेकरी","उम्राई","वागड़ी","विलपुड़ी"],
+  "लसाड़िया":["अगारिया","बड़गाँव","बारणा","भाटखेड़ा","भेरूपुरा","बिचड़ी","छापरी","दांतड़ी","देसूरी","धानेटा","डूंगर","गांगपुर","गोगुन्दा","गोपालपुरा","हरिपुरा","जनकपुर","झाड़ोल","कालागुमान","केरड़ा","खजूरी","कोटड़ा","लखावली","लासाड़िया","लोहारियाँ","मादड़ी","मालपुरा","मेनार","नयागाँव","पादरा","पारसोली","पीपलाज","रतनपुर","सालेड़ी","सेमारी","सेमलिया","तेजपुरा","उम्राई","वागड़ी","बरोदिया","धानवास"],
+  "भींडर":["अजारी","बड़गाँव","बागपुरा","बारणा","भाड़सोड़ा","भाटखेड़ा","भींडर","बिचड़ी","दांतड़ी","देसूरी","धानेटा","डूंगर","गांगपुर","गोगुन्दा","गोपालपुरा","हरिपुरा","जनकपुर","झाड़ोल","कालागुमान","केरड़ा","खजूरी","कोटड़ा","लखावली","लासाणा","मादड़ी","मालपुरा","मेनार","नयागाँव","पादरा","पारसोली","पीपलाज","रतनपुर","सालेड़ी","सेमारी","सेमलिया","तेजपुरा","उम्राई","वागड़ी","घासा","खेमरी"],
+  "खेरवाड़ा":["अगारिया","बड़गाँव","बांचा","बारणा","भाड़सोड़ा","भाटखेड़ा","बिचड़ी","बोडीगामा","छापरी","दांतड़ी","देसूरी","धानेटा","डूंगरपुर","फुलवारी","गांगपुर","गोगुन्दा","गोमती","हाटल","हिरण्या","जम्बू","जनेती","झाड़ोल","कालागुमान","केरड़ा","खाखरोल","खेरवाड़ा","लखावली","लासाणा","मादड़ी","मालपुरा","मेनार","मोयड़ा","नयागाँव","ओंदरा","पादरा","पारसोली","पीपलाज","रतनपुर","सालेड़ी","सांवरिया","सेमारी","सिंहाड़ा","तेजपुरा","उम्राई","वागड़ी","विलपुड़ी","वीरपुरा","रुपसागर"],
+  "ऋषभदेव":["आम्बेला","अर्नियाली","बड़गाँव","बारणा","भाटखेड़ा","बिचड़ी","बोडीगामा","बोरीवाला","छापरी","दांतड़ी","देसूरी","धानेटा","गांगपुर","गुड़ली","हाटल","हिरण्या","जम्बू","झाड़ोल","कालागुमान","केरड़ा","खाखरोल","लखावली","लासाणा","मादड़ी","मालपुरा","मेनार","नयागाँव","ओंदरा","पादरा","पारसोली","पीपलाज","रतनपुर","ऋषभदेव","सालेड़ी","सांवरिया","सेमारी","सिंहाड़ा","तेजपुरा","उम्राई","वागड़ी","विलपुड़ी","रूपवास","पाढ़र"],
+  "धरियावद":["अगारिया","आनंदपुरी","बड़गाँव","बारणा","भाड़सोड़ा","भाटखेड़ा","बिचड़ी","बोडीगामा","छापरी","दांतड़ी","देसूरी","धरियावद","धानेटा","गांगपुर","गोगुन्दा","गोमती","हाटल","हिरण्या","जम्बू","जनेती","झाड़ोल","कालागुमान","केरड़ा","खाखरोल","लखावली","लासाणा","मादड़ी","मालपुरा","मेनार","मोयड़ा","नयागाँव","ओंदरा","पादरा","पारसोली","पीपलाज","प्रतापगढ़ रोड","रतनपुर","सालेड़ी","सांवरिया","सेमारी","सिंहाड़ा","तेजपुरा","उम्राई","वागड़ी","विलपुड़ी","देवाल"],
+  "कानोड़":["अजारी","बड़गाँव","बागपुरा","बारणा","भाड़सोड़ा","बिचड़ी","छापरी","दांतड़ी","देसूरी","धानेटा","डूंगर","गांगपुर","गोगुन्दा","गोपालपुरा","हरिपुरा","जनकपुर","झाड़ोल","कालागुमान","कानोड़","केरड़ा","खजूरी","कोटड़ा","लखावली","लासाणा","मादड़ी","मालपुरा","मेनार","नयागाँव","पादरा","पारसोली","पीपलाज","रतनपुर","सालेड़ी","सेमारी","सेमलिया","तेजपुरा","उम्राई","वागड़ी","खेतड़ी","सरवाड़"],
+  "बड़गाँव":["अगारिया","अम्बेरी","बड़गाँव","बागपुरा","बांकड़ा","बरकाना","बड़ेला","बेदला","भंडारिया","भाटखेड़ा","भिलाड़ा","बोरवाड़","छाणी","छापरी","दत्तानी","देवास","धनवास","धानेटा","डूंगरपुर","एकलिंग","गंगराड़","गोपालपुर","हिरण मगरी","जसवंतपुरा","कड़ियाली","काँकरोली","खेमरी","खींवास","कोठारिया","लखावली","मादड़ी","मालपुरा","माँझी","मेवाड़ा","मोगरा","नान्देसरा","नावा","नयागाँव","पाली","पठानखेड़ा","पीपली","रामनगर","रेवाड़","सज्जनपुर","सांवरिया","सारेड़ी","सेमारी","शोभागपुरा","सिसारमा","सोगरिया","उम्राई"],
+  "फलासिया":["अगारिया","बड़गाँव","बारणा","भाड़सोड़ा","भाटखेड़ा","बिचड़ी","बोडीगामा","छापरी","दांतड़ी","देसूरी","धानेटा","फलासिया","गांगपुर","गोगुन्दा","गोमती","हाटल","हिरण्या","जम्बू","झाड़ोल","कालागुमान","केरड़ा","खाखरोल","लखावली","लासाणा","मादड़ी","मालपुरा","मेनार","मोयड़ा","नयागाँव","ओंदरा","पादरा","पारसोली","पीपलाज","रतनपुर","सालेड़ी","सांवरिया","सेमारी","सिंहाड़ा","तेजपुरा","उम्राई","वागड़ी","विलपुड़ी","खवाड़ा","नीमेटा"]
+};
+const TEMOJI={"उदयपुर":"🏰","गिर्वा":"⛰️","मावली":"🌾","वल्लभनगर":"🌊","सलूम्बर":"🏔️","सराड़ा":"🌳","झाड़ोल":"🌿","कोटड़ा":"🏞️","गोगुन्दा":"🌄","लसाड़िया":"🌻","भींडर":"🌾","खेरवाड़ा":"🏕️","ऋषभदेव":"🙏","धरियावद":"🌲","कानोड़":"⭐","बड़गाँव":"🌅","फलासिया":"🌺"};
+
+// ========== STATE ==========
+let U=null,selAv2='👨‍🌾',selProfV='',regD={},curPostType='post',svcFilter='all',prodFilter='all',bizFilter='all',feedFilter='all';
+
+// ========== STORAGE ==========
+const S={
+  u:()=>{const d=localStorage.getItem('au_user');return d?JSON.parse(d):null;},
+  su:(u)=>localStorage.setItem('au_user',JSON.stringify(u)),
+  posts:()=>{const d=localStorage.getItem('au_posts');return d?JSON.parse(d):[];},
+  addPost:(p)=>{const ps=S.posts();ps.push(p);localStorage.setItem('au_posts',JSON.stringify(ps));},
+  members:(t,v)=>{const d=localStorage.getItem('au_m_'+t+'_'+v);return d?JSON.parse(d):[];},
+  addMember:(t,v,m)=>{const ms=S.members(t,v);if(!ms.find(x=>x.phone===m.phone)){ms.push(m);localStorage.setItem('au_m_'+t+'_'+v,JSON.stringify(ms));}},
+};
+
+// ========== INIT ==========
+window.onload=()=>{
+  const sel=document.getElementById('rTehsil');
+  Object.keys(TEHSIL_DATA).forEach(t=>{
+    const o=document.createElement('option');o.value=t;o.textContent=TEMOJI[t]+' '+t;sel.appendChild(o);
+  });
+  renderDir();
+  U=S.u();
+  if(U){showHome();}
+};
+
+// ========== SCREENS ==========
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function showReg(){showScreen('regScreen');}
+function showHome(){showScreen('homeScreen');document.getElementById('mainNav').style.display='flex';if(U)loadHome();}
+function showProfile(){showScreen('profileScreen');document.getElementById('mainNav').style.display='flex';loadProfile();}
+function setNav(el){document.querySelectorAll('.bni').forEach(b=>b.classList.remove('active'));if(el)el.classList.add('active');}
+
+// ========== REG ==========
+function loadVillages(){
+  const t=document.getElementById('rTehsil').value,vsel=document.getElementById('rVillage');
+  vsel.innerHTML='<option value="">-- गाँव चुनें --</option>';
+  if(t&&TEHSIL_DATA[t]){TEHSIL_DATA[t].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;vsel.appendChild(o);});vsel.disabled=false;}
+  else vsel.disabled=true;
+}
+function goS2(){
+  const t=document.getElementById('rTehsil').value,v=document.getElementById('rVillage').value;
+  if(!t||!v){showToast('⚠️ तहसील और गाँव चुनें');return;}
+  regD.tehsil=t;regD.village=v;
+  document.getElementById('rs1').style.display='none';document.getElementById('rs2').style.display='block';
+  document.getElementById('sd1').classList.remove('active');document.getElementById('sd1').classList.add('done');
+  document.getElementById('sd2').classList.add('active');
+}
+function goS1B(){document.getElementById('rs2').style.display='none';document.getElementById('rs1').style.display='block';document.getElementById('sd2').classList.remove('active');document.getElementById('sd1').classList.remove('done');document.getElementById('sd1').classList.add('active');}
+function goS3(){
+  const n=document.getElementById('rName').value.trim(),p=document.getElementById('rPhone').value.trim(),a=document.getElementById('rAge').value;
+  if(!n){showToast('⚠️ नाम भरें');return;}
+  if(!p||p.length<10){showToast('⚠️ सही मोबाइल नंबर');return;}
+  if(!selProfV){showToast('⚠️ व्यवसाय चुनें');return;}
+  regD.name=n;regD.phone=p;regD.age=a;regD.prof=selProfV;
+  document.getElementById('prevAv').textContent=selAv2;
+  document.getElementById('prevName').textContent=n;
+  document.getElementById('prevVillage').textContent=regD.village+', '+regD.tehsil;
+  document.getElementById('prevProf').textContent=selProfV;
+  document.getElementById('rs2').style.display='none';document.getElementById('rs3').style.display='block';
+  document.getElementById('sd2').classList.remove('active');document.getElementById('sd2').classList.add('done');
+  document.getElementById('sd3').classList.add('active');
+}
+function goS2B(){document.getElementById('rs3').style.display='none';document.getElementById('rs2').style.display='block';document.getElementById('sd3').classList.remove('active');document.getElementById('sd2').classList.remove('done');document.getElementById('sd2').classList.add('active');}
+function selProf(el,p){document.querySelectorAll('.popt').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');selProfV=p;}
+function selAv(el,av){document.querySelectorAll('.aopt').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');selAv2=av;document.getElementById('prevAv').textContent=av;}
+function completeReg(){
+  const bio=document.getElementById('rBio').value.trim();
+  regD.avatar=selAv2;regD.bio=bio;regD.joined=new Date().toLocaleDateString('hi-IN');regD.id=Date.now().toString();
+  U=regD;S.su(U);
+  S.addMember(U.tehsil,U.village,{id:U.id,name:U.name,avatar:U.avatar,prof:U.prof,age:U.age,joined:U.joined,phone:U.phone});
+  showToast('🎉 स्वागत है '+U.name+'!');
+  setTimeout(()=>showHome(),700);
+}
+
+// ========== HOME ==========
+function loadHome(){
+  if(!U)return;
+  document.getElementById('hAv').textContent=U.avatar;
+  document.getElementById('hName').textContent=U.name;
+  document.getElementById('hVillage').textContent='📍 '+U.village+' — '+U.tehsil;
+  const ms=S.members(U.tehsil,U.village);
+  const allPosts=S.posts();
+  const vPosts=allPosts.filter(p=>p.tehsil===U.tehsil&&p.village===U.village);
+  document.getElementById('vMem').textContent=ms.length;
+  document.getElementById('vPost').textContent=vPosts.length;
+  document.getElementById('vTehsil').textContent=U.tehsil.slice(0,4);
+  renderMembers(ms);
+  renderVillageWall(vPosts);
+  renderDistrictFeed();
+  renderServices();
+  renderProducts();
+  renderBusinesses();
+}
+function renderMembers(ms){
+  const el=document.getElementById('memberList');
+  if(!ms.length){el.innerHTML='<div class="empty"><div class="empty-i">👥</div><div class="empty-t">अभी कोई सदस्य नहीं — आप पहले हैं!</div></div>';return;}
+  el.innerHTML=ms.map(m=>`<div class="mitem"><div class="mav">${m.avatar}</div><div style="flex:1"><div class="mname">${m.name}${m.id===U.id?' <span style="font-size:.6rem;color:var(--saffron)">(आप)</span>':''}</div><div class="mprof">${m.prof}</div></div><div class="mbadge">${m.age?m.age+' साल':'—'}</div></div>`).join('');
+}
+function renderVillageWall(posts){
+  const el=document.getElementById('villageWall');
+  if(!posts.length){el.innerHTML='<div class="empty"><div class="empty-i">📢</div><div class="empty-t">पहली पोस्ट आप करें!</div></div>';return;}
+  el.innerHTML=[...posts].reverse().map((p,i)=>buildPostHTML(p,posts.length-1-i,'village')).join('');
+}
+function renderDistrictFeed(){
+  const el=document.getElementById('districtFeedList');
+  let posts=S.posts();
+  if(feedFilter!=='all') posts=posts.filter(p=>p.type===feedFilter);
+  if(!posts.length){el.innerHTML='<div class="empty"><div class="empty-i">📰</div><div class="empty-t">अभी कोई पोस्ट नहीं</div></div>';return;}
+  el.innerHTML=[...posts].reverse().map((p,i)=>buildPostHTML(p,posts.length-1-i,'district')).join('');
+}
+function buildPostHTML(p,idx,src){
+  const typeMap={post:{cls:'ptype-post',lbl:'पोस्ट'},service:{cls:'ptype-service',lbl:'सेवा'},product:{cls:'ptype-product',lbl:'प्रोडक्ट'},business:{cls:'ptype-business',lbl:'बिज़नेस'}};
+  const t=typeMap[p.type]||typeMap.post;
+  let extra='';
+  if(p.type==='service'||p.type==='product'||p.type==='business'){
+    extra=`<div style="display:flex;align-items:center;justify-content:space-between;padding:0 14px 4px;">
+      <div style="background:var(--ivory);border-radius:8px;padding:6px 10px;font-size:.78rem;font-weight:700;color:var(--dark-brown);">
+        ${p.itemName||''} ${p.category?'<span style="color:var(--teal)">• '+p.category+'</span>':''}
+      </div>
+      ${p.price?`<div style="font-family:'Rajdhani',sans-serif;font-size:1rem;font-weight:700;color:var(--saffron);">${p.price}</div>`:''}
+    </div>`;
+  }
+  return `<div class="post" id="post_${src}_${idx}">
+    <div class="post-top">
+      <div class="pav">${p.avatar}</div>
+      <div class="pmeta">
+        <div class="pname">${p.name} <span class="ptype-badge ${t.cls}">${t.lbl}</span></div>
+        <div class="ploc">📍 ${p.village}, ${p.tehsil}</div>
+        <div class="ptime">${p.time}</div>
+      </div>
+    </div>
+    ${extra}
+    <div class="post-body"><div class="post-text">${p.text}</div></div>
+    <div class="post-actions">
+      <button class="pac ${p.liked?'liked':''}" onclick="toggleLike(${idx},'${src}')">${p.liked?'❤️':'🤍'} ${p.likes||0}</button>
+      <button class="pac">💬 टिप्पणी</button>
+      <button class="pac" onclick="sharePost('${p.name}','${p.village}')">📤 शेयर</button>
+    </div>
+  </div>`;
+}
+function toggleLike(idx,src){
+  const posts=S.posts();
+  if(posts[idx]){
+    posts[idx].liked=!posts[idx].liked;
+    posts[idx].likes=(posts[idx].likes||0)+(posts[idx].liked?1:-1);
+    localStorage.setItem('au_posts',JSON.stringify(posts));
+    renderDistrictFeed();
+    const allPosts=S.posts();
+    const vp=allPosts.filter(p=>p.tehsil===U.tehsil&&p.village===U.village);
+    renderVillageWall(vp);
+  }
+}
+function sharePost(name,village){showToast('📤 '+name+' की पोस्ट — '+village);}
+function filterFeed(f,el){feedFilter=f;document.querySelectorAll('#feedFilterRow .ftag').forEach(x=>x.classList.remove('active'));if(el)el.classList.add('active');renderDistrictFeed();}
+
+// ========== SERVICES ==========
+function renderServices(){
+  const q=(document.getElementById('svcSearch')||{}).value||'';
+  const posts=S.posts().filter(p=>p.type==='service');
+  let filtered=svcFilter==='all'?posts:posts.filter(p=>p.category===svcFilter);
+  if(q)filtered=filtered.filter(p=>(p.itemName||'').includes(q)||(p.text||'').includes(q)||(p.category||'').includes(q));
+  const el=document.getElementById('svcList');
+  if(!filtered.length){el.innerHTML='<div class="empty"><div class="empty-i">🛠️</div><div class="empty-t">कोई सेवा नहीं मिली</div></div>';return;}
+  el.innerHTML=[...filtered].reverse().map(p=>buildSPCard(p,'service')).join('');
+}
+function renderProducts(){
+  const q=(document.getElementById('prodSearch')||{}).value||'';
+  const posts=S.posts().filter(p=>p.type==='product');
+  let filtered=prodFilter==='all'?posts:posts.filter(p=>p.category===prodFilter);
+  if(q)filtered=filtered.filter(p=>(p.itemName||'').includes(q)||(p.text||'').includes(q));
+  const el=document.getElementById('prodList');
+  if(!filtered.length){el.innerHTML='<div class="empty"><div class="empty-i">📦</div><div class="empty-t">कोई प्रोडक्ट नहीं</div></div>';return;}
+  el.innerHTML=[...filtered].reverse().map(p=>buildSPCard(p,'product')).join('');
+}
+function renderBusinesses(){
+  const q=(document.getElementById('bizSearch')||{}).value||'';
+  const posts=S.posts().filter(p=>p.type==='business');
+  let filtered=bizFilter==='all'?posts:posts.filter(p=>p.category===bizFilter);
+  if(q)filtered=filtered.filter(p=>(p.itemName||'').includes(q)||(p.text||'').includes(q));
+  const el=document.getElementById('bizList');
+  if(!filtered.length){el.innerHTML='<div class="empty"><div class="empty-i">🏪</div><div class="empty-t">कोई बिज़नेस नहीं</div></div>';return;}
+  el.innerHTML=[...filtered].reverse().map(p=>buildSPCard(p,'business')).join('');
+}
+const SPICONS={service:{bg:'#E8F5E8',icon:'🛠️'},product:{bg:'#EAF2FF',icon:'📦'},business:{bg:'#F3EAFF',icon:'🏪'}};
+function buildSPCard(p,type){
+  const ic=SPICONS[type]||SPICONS.service;
+  return `<div class="sp-card">
+    <div class="sp-head">
+      <div class="sp-icon-box" style="background:${ic.bg}">${ic.icon}</div>
+      <div class="sp-info">
+        <div class="sp-name">${p.itemName||'—'}</div>
+        <div class="sp-cat">${p.category||''}</div>
+      </div>
+      ${p.price?`<div class="sp-price">${p.price}</div>`:''}
+    </div>
+    <div class="sp-body"><div class="sp-desc">${p.text}</div></div>
+    <div class="sp-footer">
+      <div class="sp-seller">
+        <div class="sp-av">${p.avatar}</div>
+        <div><div class="sp-sname">${p.name}</div><div class="sp-sloc">📍 ${p.village}, ${p.tehsil}</div></div>
+      </div>
+      <button class="call-btn" onclick="contactSeller('${p.phone||''}','${p.name}')">📞 संपर्क</button>
+    </div>
+  </div>`;
+}
+function contactSeller(phone,name){
+  if(phone)showToast('📞 '+name+': '+phone);
+  else showToast('📞 '+name+' से संपर्क करें');
+}
+function filterSvc(f,el){svcFilter=f;document.querySelectorAll('#svcFilterRow .ftag').forEach(x=>x.classList.remove('active'));if(el)el.classList.add('active');renderServices();}
+function filterProd(f,el){prodFilter=f;document.querySelectorAll('#productsTab .filter-row .ftag').forEach(x=>x.classList.remove('active'));if(el)el.classList.add('active');renderProducts();}
+function filterBiz(f,el){bizFilter=f;document.querySelectorAll('#businessTab .filter-row .ftag').forEach(x=>x.classList.remove('active'));if(el)el.classList.add('active');renderBusinesses();}
+
+// ========== TABS ==========
+function swTab(id,btn){
+  document.querySelectorAll('#homeScreen .tcontent').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tbar .tbtn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(btn)btn.classList.add('active');
+}
+function swMktTab(id,btn){
+  document.querySelectorAll('#marketTab .tcontent').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('#marketTab .tbar .tbtn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(btn)btn.classList.add('active');
+}
+
+// ========== MODAL ==========
+function openModal(type){
+  if(!U){showToast('⚠️ पहले प्रोफाइल बनाएं');return;}
+  selectPostType(type,null);
+  document.getElementById('modalOverlay').classList.add('active');
+}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('active');}
+function closeModalOutside(e){if(e.target.id==='modalOverlay')closeModal();}
+function selectPostType(type,el){
+  curPostType=type;
+  if(el){document.querySelectorAll('.type-opt').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');}else{document.querySelectorAll('.type-opt').forEach((x,i)=>{const types=['post','service','product','business'];x.classList.toggle('sel',types[i]===type);});}
+  ['mPostForm','mServiceForm','mProductForm','mBusinessForm'].forEach(id=>document.getElementById(id).style.display='none');
+  const map={post:'mPostForm',service:'mServiceForm',product:'mProductForm',business:'mBusinessForm'};
+  if(map[type])document.getElementById(map[type]).style.display='block';
+}
+function selCat(el,val,inputId){
+  const grid=el.closest('.cat-grid');
+  grid.querySelectorAll('.copt').forEach(x=>x.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById(inputId).value=val;
+}
+function submitContent(){
+  if(!U)return;
+  let post={id:Date.now().toString(),type:curPostType,userId:U.id,name:U.name,avatar:U.avatar,tehsil:U.tehsil,village:U.village,phone:U.phone||'',time:new Date().toLocaleString('hi-IN'),likes:0,liked:false};
+  if(curPostType==='post'){
+    const t=document.getElementById('mPostText').value.trim();
+    if(!t){showToast('⚠️ कुछ लिखें');return;}
+    post.text=t;
+  }else if(curPostType==='service'){
+    const n=document.getElementById('svcName').value.trim(),d=document.getElementById('svcDesc').value.trim(),c=document.getElementById('svcCat').value,pr=document.getElementById('svcPrice').value.trim();
+    if(!n||!d){showToast('⚠️ नाम और विवरण भरें');return;}
+    post.itemName=n;post.text=d;post.category=c;post.price=pr;
+  }else if(curPostType==='product'){
+    const n=document.getElementById('prodName').value.trim(),d=document.getElementById('prodDesc').value.trim(),c=document.getElementById('prodCat').value,pr=document.getElementById('prodPrice').value.trim();
+    if(!n||!d){showToast('⚠️ नाम और विवरण भरें');return;}
+    post.itemName=n;post.text=d;post.category=c;post.price=pr;
+  }else if(curPostType==='business'){
+    const n=document.getElementById('bizName').value.trim(),d=document.getElementById('bizDesc').value.trim(),c=document.getElementById('bizCat').value,addr=document.getElementById('bizAddr').value.trim();
+    if(!n||!d){showToast('⚠️ नाम और विवरण भरें');return;}
+    post.itemName=n;post.text=d+(addr?'\n📍 '+addr:'');post.category=c;
+  }
+  S.addPost(post);
+  closeModal();
+  clearForms();
+  loadHome();
+  const msgs={post:'📢 पोस्ट हो गई!',service:'🛠️ सेवा लिस्ट हो गई!',product:'📦 प्रोडक्ट लिस्ट हो गया!',business:'🏪 बिज़नेस लिस्ट हो गया!'};
+  showToast(msgs[curPostType]||'✅ हो गया!');
+}
+function clearForms(){
+  ['mPostText','svcName','svcDesc','svcPrice','prodName','prodDesc','prodPrice','bizName','bizDesc','bizAddr'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+}
+
+// ========== PROFILE ==========
+function loadProfile(){
+  if(!U)return;
+  document.getElementById('pAvLg').textContent=U.avatar;
+  document.getElementById('pNameLg').textContent=U.name;
+  document.getElementById('pVtag').textContent='📍 '+U.village+', '+U.tehsil;
+  document.getElementById('pProf').textContent=U.prof;
+  document.getElementById('pAge').textContent=U.age?U.age+' साल':'—';
+  document.getElementById('pTehsil').textContent=U.tehsil;
+  document.getElementById('pJoined').textContent=U.joined;
+  if(U.bio){document.getElementById('pBioCard').style.display='block';document.getElementById('pBioText').textContent=U.bio;}
+  const myPosts=S.posts().filter(p=>p.userId===U.id);
+  const el=document.getElementById('myPosts');
+  if(!myPosts.length){el.innerHTML='<div class="empty"><div class="empty-i">📝</div><div class="empty-t">अभी कोई पोस्ट नहीं</div></div>';return;}
+  el.innerHTML=[...myPosts].reverse().map((p,i)=>buildPostHTML(p,myPosts.length-1-i,'profile')).join('');
+}
+function logout(){if(confirm('लॉगआउट करना है?')){localStorage.removeItem('au_user');U=null;document.getElementById('mainNav').style.display='none';showScreen('welcomeScreen');}}
+
+// ========== DIRECTORY ==========
+function renderDir(){
+  const q=(document.getElementById('dirSearch')||{}).value||'';
+  const el=document.getElementById('dirList');
+  let html='';
+  Object.keys(TEHSIL_DATA).forEach(t=>{
+    const vs=q?TEHSIL_DATA[t].filter(v=>v.includes(q)||t.includes(q)):TEHSIL_DATA[t];
+    if(!vs.length)return;
+    html+=`<div class="dir-tehsil"><div class="dth"><div class="dth-name">${TEMOJI[t]||'📍'} ${t}</div><span class="dth-count">${vs.length} ग्राम</span></div><div class="dvg">${vs.map(v=>`<div class="dvp">${v}</div>`).join('')}</div></div>`;
+  });
+  el.innerHTML=html||'<div class="empty"><div class="empty-i">🔎</div><div class="empty-t">कोई गाँव नहीं मिला</div></div>';
+}
+
+// ========== TOAST ==========
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+</script>
+</body>
+</html>
